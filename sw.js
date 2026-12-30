@@ -1,8 +1,8 @@
 // TNPSC AE app – offline support. The shell is saved on install; every picture and data file is saved the first
 // time it is opened (or when "Save this unit for offline" is pressed). Data files are refreshed from the network
 // when online so new questions arrive; pictures never change, so they come from the cache.
-const V = 'tnpsc-ae-1';
-const SHELL = ['./', 'index.html', 'exams.js?v=21', 'menu.js?v=21', 'app.js?v=21', 'manifest.json', 'icon-192.png', 'data/units.json',
+const V = 'tnpsc-ae-2';
+const SHELL = ['./', 'index.html', 'exams.js?v=22', 'menu.js?v=22', 'app.js?v=22', 'manifest.json', 'icon-192.png', 'data/units.json',
   'data/papers.json', 'data/concepts.json', 'data/strategy.json', 'data/classes.json',
   'fonts/stix-two-text-latin-400-normal.woff2', 'fonts/stix-two-text-latin-400-italic.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => { e.waitUntil((async () => {
 })()); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/vid/')) return;  // videos stream straight from the network (range requests)
   const fresh = /\/data\/|\.js|\.html$|\/$/.test(u.pathname);
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(e.request);
