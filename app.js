@@ -1,6 +1,6 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #classes (Pyramid coaching class list)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps)
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #classes (Pyramid coaching class list)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps)  #videos (machine build-story videos)
    Exams, past papers by year, "which question asked", strategy and class pages are in exams.js (TN_VIEWS). The right-side menu, marks, second brain log and settings are in menu.js (TN_MENU). */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -298,6 +298,32 @@
         <h3 style="margin-top:14px">Key points in short</h3><ol class="small" id="kp-${n.id}">${n.say.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`).join('');
   }
 
+
+  /* ---------- machine build-story videos (#videos): vid/*.mp4 + img/vid/* made by the build-story tools (tnpsc-reels/machines-build-story) ---------- */
+  const VIDS = [
+    { f: '01-transformer-build-story', t: 'Transformer', len: '6 min 49 s', c: '#ea580c', w: 'Power station 11 kV, வீடு 230 V: voltage-ஐ ஏத்தி இறக்க ஒரு machine வேணும்.',
+      s: ['Coil + AC', '2nd coil', 'Iron core', 'Lamination', 'Turns ratio', 'EMF', 'Oil tank', 'Tests', 'Parallel', '3-phase', 'Auto-transformer', 'Exam extras'] },
+    { f: '02-induction-motor-build-story', t: 'Induction motor', len: '6 min 55 s', c: '#2563eb', w: 'Fan, pump, factory: brush இல்லாத, உறுதியான motor வேணும்.',
+      s: ['Magnet + disc', '3 coils + 3-phase', 'Cage rotor', 'Slip', 'Air gap + lamination', 'Starter', '1-phase capacitor', 'Double cage', 'Speed control', 'Braking', 'Tests', 'Special motors'] },
+    { f: '03-dc-machine-build-story', t: 'DC machine', len: '6 min 37 s', c: '#dc2626', w: 'Battery charging-க்கு DC, train, crane-க்கு speed control பண்ணக்கூடிய motor.',
+      s: ['Magnet + coil', 'Commutator', 'Many coils', 'Field winding', 'EMF', 'Interpoles', 'Motor mode', 'Speed control', 'Braking', 'Tests & losses', 'Generator types', 'Exam extras'] },
+    { f: '04-synchronous-machine-build-story', t: 'Synchronous machine', len: '8 min 10 s', c: '#16a34a', w: 'Power station-ல MW அளவு 3-phase AC, சரியா 50 Hz-ல.',
+      s: ['Field rotates', 'DC excitation', '3-phase stator', 'Poles & speed', 'EMF', 'Regulation', 'Grid sync', 'Motor mode', 'Hunting', 'Load angle', 'pf & excitation', 'Speed control', 'Grid extras', 'Special motors'] }
+  ];
+  function vVideos() {
+    setNav('menu');
+    main.innerHTML = `${crumbs(['#home', 'Home'], ['#u5', 'Unit 5'], [0, 'Machine videos'])}<div class="card hero"><h1>${ic('video')} Machines: build-story videos</h1>
+      <p id="vh">Each video builds the machine from nothing, one part at a time: why the part is needed, what problem it leaves, and the next part that fixes it. Then why we calculate, where it is used, and a 4-machine comparison table. Tamil voice, every point also on screen.</p>
+      <div class="row">${sayBtn('vh')}<a class="btn sm" href="#u5">${ic('book-open')} Unit 5 questions</a></div></div>
+      ${VIDS.map((v, i) => `<div class="card" style="border-top:5px solid ${v.c}"><div class="tiny">Video ${i + 1} of 4 · ${v.len}</div><h2>${esc(v.t)}</h2><p class="small" id="vw${i}">${esc(v.w)}</p>
+        <video controls preload="none" playsinline poster="img/vid/${v.f}-poster.webp" src="vid/${v.f}.mp4" style="width:100%;max-width:420px;aspect-ratio:9/16;display:block;margin:8px auto;border-radius:14px;background:#000"></video>
+        <h3>Build steps</h3><div class="row small">${v.s.map((x, k) => `<span class="chip">${k + 1}. ${esc(x)}</span>`).join('')}</div>
+        <details style="margin-top:10px"><summary class="small"><b>${ic('lightbulb')} Flow chart (same story as one picture)</b></summary><a href="img/vid/${v.f.replace('-build-story', '')}-flow.webp" target="_blank" rel="noopener"><img src="img/vid/${v.f.replace('-build-story', '')}-flow.webp" alt="${esc(v.t)} flow chart" loading="lazy" style="width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);margin-top:8px;background:#fff"></a></details>
+        <div class="row" style="margin-top:8px">${sayBtn('vw' + i)}<a class="btn sm" href="vid/${v.f}.mp4" download>${ic('download')} Download</a></div></div>`).join('')}
+      <div class="card"><h2>${ic('chart-column')} 4 machines: comparison table</h2><a href="img/vid/4machines-compare.webp" target="_blank" rel="noopener"><img src="img/vid/4machines-compare.webp" alt="Transformer, induction, DC and synchronous machines compared" loading="lazy" style="width:100%;max-width:560px;height:auto;display:block;margin:auto;border-radius:12px;border:1px solid var(--line);background:#fff"></a></div>`;
+    scrollTo(0, 0);
+  }
+
   /* ---------- past-paper weightage map: data/weightage.json (made by tools/tnpsc/weightage.py) ---------- */
   let WT = null; const wt = async () => WT ||= await get('data/weightage.json');
   const DEP = { 'Never asked': ['#94a3b8', 'Never asked'], 'Conceptual (theory / facts)': ['#0891b2', 'Theory only'],
@@ -441,7 +467,7 @@
     main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical</h1><p id="hh">Every question has the same marks, and about 7 in 10 are theory. So miss no theory point, do short sums only, and practise with real papers.</p>${sayBtn('hh')}
       <a class="tiles" href="${R0.length ? '#marks' : '#facts'}">${R0.length ? tile(TV.mk(R0[0].r), `marks in the last exam, of ${R0[0].n * 1.5}`) + tile(big.length ? TV.mk(Math.max(...big.map(r => r.r))) : '–', 'best, of 300') : tile(200, 'questions, 3 hours') + tile(300, 'marks, 1½ each')}${tile(tot, 'questions answered')}${tile(tot ? Math.round(right / tot * 100) + '%' : '54 s', tot ? 'right' : 'for each question')}</a></div>
       ${TV.resumeCard()}${TV.modeTiles()}${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue the topic you were reading</a>` : ''}
-      ${planCard()}${warm}
+      ${planCard()}<a class="item" href="#videos" style="--u:#ea580c"><span class="n">${ic('video')}</span><span class="t"><b>Machines build-story videos</b><span class="tiny">Transformer, induction, DC, synchronous: each part with its reason · Tamil</span></span><span aria-hidden="true">›</span></a>${warm}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>`;
   }
   function unitCard(u) {
@@ -459,7 +485,7 @@
       const d = Math.round(done(U, it) * 100);
       return `<a class="item" href="#u${n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${it.tn.length} TNPSC · ${it.tneb.length + it.gate.length + it.ese.length} practice${d ? ` · <span class="done">${d}% done</span>` : ''}</span></span><span>›</span></a>`; }).join('')}</div>`).join('');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
-      <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span>${n <= 10 ? `<a class="chip" href="#weight-${n}">${ic('chart-column')} Topic weightage</a>` : ''}</div>
+      <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span>${n <= 10 ? `<a class="chip" href="#weight-${n}">${ic('chart-column')} Topic weightage</a>` : ''}${n === 5 ? `<a class="chip" href="#videos">${ic('video')} Build-story videos</a>` : ''}</div>
       <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="${SITE}tnpsc/${unitPdf(n)}" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Test on this unit</a><a class="btn sm" href="#drive-${n}">${ic('video')} My Drive videos</a>${n <= 10 ? `<a class="btn sm" href="#strat-${n}">${ic('target')} Strategy</a>` : ''}</div>
       <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${coverage(U)}${parts}`;
     $('#off').onclick = () => saveOffline(U);
@@ -683,6 +709,7 @@
       if (h === 'set') return TM.vSet();
       if (h === 'help') return TM.vHelp();
       if (h === 'notes') return vNotes();
+      if (h === 'videos') return vVideos();
       if (h === 'classes') return await vClasses();
       if ((m = h.match(/^class(?:-(\w+))?$/))) return await TV.vClass(m[1]);
       if (h === 'plan') return await vPlan();
