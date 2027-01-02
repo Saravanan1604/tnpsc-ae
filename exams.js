@@ -36,12 +36,14 @@ window.TN_VIEWS = H => {
   const stripHead = `<span class="ps ph" aria-hidden="true">${OLD.map(([, n]) => `<i>${n.replace(' 20', ' ')}</i>`).join('')}</span>`;
   const stripRefs = r => strip(k => r.filter(x => x.startsWith(k + '-')).length);
 
-  /* ---------- the five ways to study, shown on the home page ---------- */
+  /* ---------- the ways to study, shown on the home page ---------- */
   const MODES = [['#exam', 'clipboard-check', '#0f766e', 'Exams', 'Full papers with a clock, like the real computer test'],
     ['#pyq', 'files', '#2563eb', 'Past papers', '6 Paper II and 10 Paper I papers, year by year'],
     ['#ask', 'search', '#ea580c', 'Which question asked', 'Search 1,200 real questions and see what repeats'],
     ['#strat', 'target', '#16a34a', 'Topic strategy', 'What to study first, and how each topic is asked'],
-    ['#class', 'graduation-cap', '#db2777', 'My class', 'Key points of your classes, with their past questions']];
+    ['#class', 'graduation-cap', '#db2777', 'My class', 'Key points of your classes, with their past questions'],
+    ['#const', 'calculator', '#0891b2', 'Constant numbers', 'Solar, wind and every other fixed number, on one page'],
+    ['#drive', 'video', '#c2410c', 'My Drive videos', 'Cartoon lessons, flow charts and formula cards, unit by unit']];
   const modeTiles = () => `<div class="modes">${MODES.map(([h, i, c, t, s]) => `<a href="${h}" style="--c:${c}"><b class="mi">${ic(i)}</b><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div>`;
   const left = () => X.end ? (X.end - Date.now()) / 1000 : X.left;   // real exam: the clock runs even when the app is closed
   const resumeCard = () => !X ? '' : `<a class="card resume" href="#run"><b class="mi">${ic(X.ck && left() <= 0 ? 'trophy' : 'play')}</b><span><b>${X.ck && left() <= 0 ? 'Time is over' : X.pz ? 'Exam paused' : 'Continue your exam'}: ${esc(X.name)}</b><small>${X.ck && left() <= 0 ? 'Open it to see your marks.' : `${X.a.filter(a => a >= 0).length} of ${X.n} answered${X.ck ? ` · ${mins(left())} left. ${X.end ? 'The clock is running.' : X.pz ? 'Tap to resume.' : 'The clock is stopped.'}` : ''}`}</small></span></a>`;
@@ -432,6 +434,7 @@ window.TN_VIEWS = H => {
         <div class="tiles"><div><b>${A.length}</b>lessons</div><div><b>${done}</b>understood</div><div><b>${qs}</b>real questions</div><div><b>${A.reduce((a, x) => a + x.c.e.length, 0)}</b>short sums</div></div>
         <div class="row" style="margin-top:12px">${nx ? `<a class="btn sm" href="#class-${nx.c.id}">${ic('play')} ${done ? 'Next' : 'Start'}: ${esc(nx.c.t)}</a>` : ''}${sayBtn('clh')}</div></div>
       <div class="cols"><div>${D.s.filter((_, i) => i < 2).map(box).join('')}</div><div>${D.s.filter((_, i) => i > 1).map(box).join('')}</div></div>
+      <a class="item" href="#drive" style="--u:#ea580c"><span class="n">${ic('video')}</span><span class="t"><b>New recordings and cartoon videos</b><span class="tiny">Machines classes 15 to 22, and short lessons for every unit</span></span><span aria-hidden="true">›</span></a>
       <a class="item" href="#classes" style="--u:var(--brand)"><span class="n">${ic('video')}</span><span class="t"><b>All coaching classes on the site</b><span class="tiny">The full list with dates, and your notes folder</span></span><span aria-hidden="true">›</span></a>`;
     scrollTo(0, 0);
   }

@@ -1,6 +1,6 @@
 /* TNPSC AE app: the menu that slides in from the right, my marks, the second brain log, settings, exam pattern, wrong answers.
    Loaded before app.js. app.js calls TN_MENU(helpers) and adds these routes:
-   #marks  #wrong  #facts  #set  #help
+   #const  #const-10 (numbers of one unit)  #drive  #drive-5 (Drive videos and cards)  #marks  #wrong  #facts  #set  #help
    Kept on this device only: tn-brain (address of the private notes the marks are saved to), tn-size (question text size). */
 window.TN_MENU = H => {
   const { $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, qCard, setNav, crumbs, P, TV, route, theme } = H;
@@ -16,7 +16,7 @@ window.TN_MENU = H => {
       ['#mock', 'timer', 'Make my own test'], ['#marks', 'trophy', 'My marks'], ['#facts', 'info', 'Exam pattern and rules']]],
     ['Past questions', [['#ask', 'search', 'Which question asked'], ['#pyq', 'files', 'By paper and year'], ['#tnq', 'circle-help', 'By topic'], ['#wrong', 'circle-x', 'My wrong answers']]],
     ['Study', [['#units', 'book-open', 'Syllabus, all units'], ['#class', 'graduation-cap', 'My class'], ['#strat', 'target', 'Topic strategy'], ['#plan', 'calendar-check', '11-week study plan'],
-      ['#weight', 'chart-column', 'How deep to study'], ['#tricks', 'lightbulb', 'Formula mind maps'], ['#notes', 'notebook-pen', 'Key point sheets']]],
+      ['#weight', 'chart-column', 'How deep to study'], ['#const', 'calculator', 'Constant numbers'], ['#drive', 'video', 'My Drive videos and cards'], ['#tricks', 'lightbulb', 'Formula mind maps'], ['#notes', 'notebook-pen', 'Key point sheets']]],
     ['This app', [['#me', 'trending-up', 'My progress'], ['#set', 'settings', 'Settings'], ['#help', 'circle-help', 'How to use this app']]]
   ];
   const wrap = document.createElement('div');
@@ -152,6 +152,56 @@ window.TN_MENU = H => {
     if (all.length) { $('#wu').onchange = e => { W.u = +e.target.value; W.p = 0; draw(); }; draw(); }
   }
 
+  // every fixed number of units 1 to 10 on one page. Row: [name, value, paper question, note]
+  async function vConst(n) {
+    setNav('menu'); const C = await get('data/constants.json'), I = await units(), U = k => I.units.find(u => u.n === k), all = C.u.flatMap(u => u.g.flatMap(g => g[1]));
+    const yr = r => { const [p, q] = r.split('-'); return `${{ a: 'Aug', m: 'Mar', n: 'Nov', o: 'Oct', j: 'Jan' }[p[0]]} ${p.slice(1)} Q${q}`; };
+    const row = ([a, v, r, t]) => `<div class="cn" data-s="${esc((a + ' ' + v + ' ' + (t || '')).toLowerCase())}"${r ? ' data-r="1"' : ''}><span class="cna">${esc(a)}${r ? ` <a class="chip ref" href="#pyq-${r}" aria-label="Open the question, ${yr(r)}">${yr(r)}</a>` : ''}${t ? `<small>${esc(t)}</small>` : ''}</span><button class="cnv" tabindex="-1"><b>${esc(v)}</b></button></div>`;
+    main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Constant numbers'])}<div class="card hero"><h1>${ic('calculator')} Constant numbers</h1><p id="cnh">${all.length} fixed numbers of all ten units on one page. ${all.filter(r => r[2]).length} of them came in real TNPSC papers.</p>${sayBtn('cnh')}</div>
+      <div class="cnt"><input type="search" id="cnq" placeholder="Search: betz, LED, 8051…" aria-label="Search the numbers"><div class="row"><button class="btn sm" id="cnr" aria-pressed="false">${ic('star')} Asked in papers</button><button class="btn sm" id="cnx" aria-pressed="false">${ic('eye')} Hide the numbers</button></div></div>
+      <div class="cnu">${C.u.map(u => `<button class="chip" data-u="${u.n}">${u.n}. ${esc(U(u.n).name)}</button>`).join('')}</div><p class="small" id="cn0" hidden>No number matches. Try a shorter word.</p>
+      ${C.u.map(u => `<section class="card cns" id="cn-${u.n}" style="--c:${U(u.n).col}"><h2>${u.n}. ${esc(U(u.n).name)}</h2><div class="row">${sayBtn('cnl-' + u.n)}<a class="btn sm" href="#u${u.n}">${ic('book-open')} Open the unit</a></div><div id="cnl-${u.n}">${u.g.map(([t, L]) => `<div class="cng"><h3>${esc(t)}</h3>${L.map(row).join('')}</div>`).join('')}</div></section>`).join('')}
+      <p class="tiny">A number with a paper name is the answer of that real question. The others are standard textbook values, and “about” means books differ a little.</p>`;
+    const flt = () => {
+      const w = $('#cnq').value.toLowerCase().trim().split(/\s+/), o = $('#cnr').getAttribute('aria-pressed') === 'true'; let any = 0;
+      $$('.cns').forEach(s => { const h = s.querySelector('h2').textContent.toLowerCase(); s.querySelectorAll('.cn').forEach(e => { e.hidden = (o && !e.dataset.r) || !w.every(x => (e.dataset.s + ' ' + h).includes(x)); if (!e.hidden) any++; }); });
+      $$('.cng,.cns').forEach(g => { g.hidden = !g.querySelector('.cn:not([hidden])'); }); $('#cn0').hidden = any > 0;
+    };
+    const tog = (b, f) => { b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); f(v); }; };
+    const lab = b => { if (main.classList.contains('cnhide') && !b.classList.contains('on')) b.setAttribute('aria-label', 'Show the number'); else b.removeAttribute('aria-label'); };
+    $('#cnq').oninput = flt; tog($('#cnr'), flt);
+    tog($('#cnx'), v => { main.classList.toggle('cnhide', v); $$('.cnv').forEach(b => { b.classList.remove('on'); b.tabIndex = v ? 0 : -1; lab(b); }); $('#cnx').innerHTML = `${ic('eye')} ${v ? 'Show the numbers' : 'Hide the numbers'}`; if (v) toast('Say the number, then tap ? to check.'); });
+    $$('.cnv').forEach(b => { b.onclick = () => { if (!main.classList.contains('cnhide')) return; b.classList.toggle('on'); lab(b); }; });
+    $$('.cnu .chip').forEach(b => { b.onclick = () => { $('#cnq').value = ''; flt(); $('#cn-' + b.dataset.u).scrollIntoView(); }; });
+    if (n && $('#cn-' + n)) setTimeout(() => { const s = $('#cn-' + n); if (s) s.scrollIntoView(); }, 40);
+  }
+
+  /* =====================================================================================
+     MY DRIVE: links to the study videos, cards and books in the private Drive folder (data/drive.json)
+     row = [kind v p f d, title, drive id, flow chart id]. Nothing from Drive is copied here: only its owner can open a link.
+     ===================================================================================== */
+  const plural = (k, w, ws) => `${k} ${k === 1 ? w : ws || w + 's'}`;
+  const DK = { v: ['video', 'Video'], p: ['image', 'Picture'], f: ['file-text', 'PDF'], d: ['folder', 'Folder'] };
+  const dUrl = (k, id) => `https://drive.google.com/${k === 'd' ? 'drive/folders/' + id : `file/d/${id}/view`}`;
+  async function vDrive(n) {
+    setNav('menu'); const D = await get('data/drive.json'), I = await units(), U = k => I.units.find(u => u.n === k), nm = u => u.n > 10 ? short(u) : u.name, rows = g => g.flatMap(x => x[1]);
+    const S = [...D.u.map(x => ({ n: x.n, t: nm(U(x.n)), c: U(x.n).col, g: x.g })), { n: 0, t: 'Books, mock papers and folders', c: 'var(--brand)', g: D.a }], vid = S.flatMap(s => rows(s.g)).filter(r => r[0] === 'v').length, cur = S.find(s => s.n === n);
+    const X = 'target="_blank" rel="noopener"';
+    const row = ([k, t, id, ch]) => `<div class="dv"><a class="dva" href="${dUrl(k, id)}" ${X}><b class="mi">${ic(DK[k][0])}</b><span>${esc(t)}<small>${DK[k][1]}</small></span></a>${ch ? `<a class="btn sm" href="${dUrl('p', ch)}" ${X} aria-label="Flow chart: ${esc(t)}">${ic('image')} Chart</a>` : ''}</div>`;
+    const sec = s => `<section style="--c:${s.c}">${s.g.map(([t, L]) => `<div class="card dvg"><h2>${esc(t)} <span class="tiny">${L.length}</span></h2><div class="dvl">${L.map(row).join('')}</div></div>`).join('')}</section>`;
+    main.innerHTML = `${crumbs(cur ? ['#drive', 'My Drive'] : ['#home', 'Home'], [0, cur ? cur.t : 'My Drive videos and cards'])}
+      <div class="card hero"><h1>${ic('video')} ${cur ? esc((n && n < 11 ? n + '. ' : '') + cur.t) : 'My Drive videos and cards'}</h1><p id="dvh">${cur ? `${plural(rows(cur.g).filter(r => r[0] === 'v').length, 'video')} and ${plural(rows(cur.g).filter(r => r[0] !== 'v').length, 'card or book', 'cards and books')} from your Drive.` : `${vid} short videos, your formula cards, flow charts and books, sorted by unit.`} They open in Google Drive. Sign in with your own Google account, because the files are private.</p>${sayBtn('dvh')}</div>
+      <div class="cnt"><input type="search" id="dvq" placeholder="Search all units: slip, 8085, betz…" aria-label="Search your Drive videos and cards"></div><div id="dvr" aria-live="polite"></div>
+      <div id="dvb">${cur ? `${sec(cur)}<div class="row">${n && n < 14 ? `<a class="btn sm" href="#u${n}">${ic('book-open')} Open the unit</a>` : ''}<a class="btn sm" href="#drive">${ic('layout-grid')} All units</a></div>`
+        : `<div class="dvu">${S.map(s => { const R = rows(s.g), v = R.filter(r => r[0] === 'v').length; return `<a class="item" href="#drive-${s.n}" style="--u:${s.c}"><span class="n">${s.n && s.n < 11 ? s.n : ic(s.n ? 'book-open-text' : 'folder')}</span><span class="t"><b>${esc(s.t)}</b><span class="tiny">${v ? plural(v, 'video') + ' · ' : ''}${plural(R.length - v, 'card or book', s.n ? 'cards and books' : 'books and folders')}</span></span><span aria-hidden="true">›</span></a>`; }).join('')}</div>
+          <div class="card" style="--c:#ea580c"><h2>New class recordings</h2><p class="small">Electrical Machines, classes 15 to 22. These have no written notes in the app yet.</p><div class="row">${D.c.map(([t, id]) => `<a class="btn sm" href="${dUrl('v', id)}" ${X}>${ic('video')} ${t}</a>`).join('')}<a class="btn sm" href="${dUrl('f', D.cb)}" ${X}>${ic('file-text')} Board notes 14</a></div></div>`}</div>`;
+    $('#dvq').oninput = e => {
+      const w = e.target.value.toLowerCase().trim(), W = w.split(/\s+/); $('#dvb').hidden = !!w;
+      const hit = w ? S.map(s => [s, rows(s.g).filter(r => W.every(x => (r[1] + ' ' + s.t + ' ' + DK[r[0]][1]).toLowerCase().includes(x)))]).filter(h => h[1].length) : [];
+      $('#dvr').innerHTML = !w ? '' : hit.length ? hit.map(([s, L]) => `<div class="card dvg" style="--c:${s.c}"><h2>${esc(s.t)} <span class="tiny">${L.length}</span></h2><div class="dvl">${L.map(row).join('')}</div></div>`).join('') : '<p class="small">Nothing matches. Try a shorter word.</p>';
+    };
+  }
+
   function vFacts() {
     setNav('menu');
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Exam pattern and rules'])}<div class="card hero"><h1>${ic('info')} Exam pattern and rules</h1><p id="fa">Two papers. Paper two is your subject: 200 questions, 300 marks, 3 hours, on a computer. Paper one is Tamil, General Studies and Aptitude: 200 questions in 3 hours on an OMR sheet. Rank is out of 450.</p>${sayBtn('fa')}</div>
@@ -187,5 +237,5 @@ window.TN_MENU = H => {
       <li><span class="tiny">Once a week</span><b>Take one full paper as a real exam. The result shows which topics to read first.</b></li><li><span class="tiny">On the bus or in a shift break</span><b>Press Read aloud, or do 10 questions with “Make my own test”.</b></li><li><span class="tiny">No network</span><b>Open a unit and press “Save this unit for offline”.</b></li><li><span class="tiny">After an exam</span><b>Press “Save to second brain” to keep the marks in your notes.</b></li></ol>${sayBtn('hu')}</div>`;
   }
 
-  return { vMarks, vWrong, vFacts, vSet, vHelp, close: () => { if (on) shut(); } };
+  return { vMarks, vWrong, vFacts, vConst, vDrive, vSet, vHelp, close: () => { if (on) shut(); } };
 };

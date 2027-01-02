@@ -36,6 +36,9 @@
     'repeat': '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     'download': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
     'calendar-check': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    'image': '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    'folder': '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    'calculator': '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
     'pause': '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
     'play': '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
     'clipboard-check': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
@@ -457,7 +460,7 @@
       return `<a class="item" href="#u${n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${it.tn.length} TNPSC · ${it.tneb.length + it.gate.length + it.ese.length} practice${d ? ` · <span class="done">${d}% done</span>` : ''}</span></span><span>›</span></a>`; }).join('')}</div>`).join('');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
       <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span>${n <= 10 ? `<a class="chip" href="#weight-${n}">${ic('chart-column')} Topic weightage</a>` : ''}</div>
-      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="${SITE}tnpsc/${unitPdf(n)}" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Test on this unit</a>${n <= 10 ? `<a class="btn sm" href="#strat-${n}">${ic('target')} Strategy</a>` : ''}</div>
+      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="${SITE}tnpsc/${unitPdf(n)}" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Test on this unit</a><a class="btn sm" href="#drive-${n}">${ic('video')} My Drive videos</a>${n <= 10 ? `<a class="btn sm" href="#strat-${n}">${ic('target')} Strategy</a>` : ''}</div>
       <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${coverage(U)}${parts}`;
     $('#off').onclick = () => saveOffline(U);
   }
@@ -654,7 +657,7 @@
   const TV = window.TN_VIEWS({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, itemOf, itemOfQ, qCard, qBody, optHtml, reveal, restore, right, scoreBar, setNav, crumbs, P, save });
   const TM = window.TN_MENU({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, qCard, setNav, crumbs, P, TV, route, theme });
   async function route() {
-    TV.leave(); TM.close(); main.classList.toggle('mid', /^#?(home|units|exam|pyq|marks|tnq|strat|me|facts|class(-\w+)?)?$/.test(location.hash));
+    TV.leave(); TM.close(); main.classList.remove('cnhide'); main.classList.toggle('mid', /^#?(home|units|exam|pyq|marks|tnq|strat|me|facts|const(-\d+)?|drive(-\d+)?|class(-\w+)?)?$/.test(location.hash));
     speechSynthesis && speechSynthesis.cancel();
     const h = location.hash.slice(1) || 'home';
     try {
@@ -674,6 +677,8 @@
       if (h === 'marks') return await TM.vMarks();
       if (h === 'wrong') return await TM.vWrong();
       if (h === 'facts') return TM.vFacts();
+      if ((m = h.match(/^drive(?:-(\d+))?$/))) return await TM.vDrive(m[1] && +m[1]);
+      if ((m = h.match(/^const(?:-(\d+))?$/))) return await TM.vConst(m[1] && +m[1]);
       if (h === 'set') return TM.vSet();
       if (h === 'help') return TM.vHelp();
       if (h === 'notes') return vNotes();
