@@ -75,6 +75,7 @@ window.TN_VIEWS = H => {
       ${resumeCard()}
       <h2>Real Paper II papers <span class="tiny">Electrical, code 400</span></h2><div class="two">${by('II').map(p => row(p)).join('')}</div>
       <h2>Practice papers</h2><div class="two">${row(EXTRA.new, 0, '200, 100 or 50 questions · new mix every time')}${row(EXTRA.rep, 0, '25, 50 or 100 questions · ideas TNPSC asked again')}${by('M').map(p => row(p)).join('')}
+      <a class="item" href="#wrong" style="--u:#dc2626"><span class="n">${ic('circle-x')}</span><span class="t"><b>My wrong answers</b><span class="tiny">From every test: what you chose, the right option, and the analysis</span></span><span aria-hidden="true">›</span></a>
       <a class="item" href="#mock" style="--u:var(--brand)"><span class="n">${ic('timer')}</span><span class="t"><b>Make my own test</b><span class="tiny">Choose units, number of questions, or only your wrong answers</span></span><span aria-hidden="true">›</span></a></div>
       <details class="fold" id="p1"${p1 ? ' open' : ''}><summary><h2>Real Paper I papers <span class="tiny">Tamil, GS, Aptitude · ${by('I').length} papers</span></h2></summary><div class="two">${by('I').map(p => row(p)).join('')}</div></details>
       ${R.length ? `<h2>My marks</h2>${R.slice(0, 5).map(resRow).join('')}${R.length > 5 ? `<a class="btn" href="#marks">${ic('trophy')} All ${R.length} exams</a>` : ''}` : ''}`;
@@ -232,9 +233,9 @@ window.TN_VIEWS = H => {
   function finish(auto) {
     clearInterval(clock); let r = 0, e = 0, s = 0; const t = X.end ? X.lim - Math.max(0, (X.end - Date.now()) / 1000) : X.used;
     X.q.forEach(([u, id], k) => { const a = X.a[k], q = UD[u].Q[id], ok = a >= 0 && a < 4 && right(q, a); if (ok) r++; if (a === 4) e++; if (a < 0) s++; else P.a[id] = [ok ? 1 : 0, a, Date.now()]; });
-    const fixed = X.p && !(X.id in EXTRA), R = { k: X.k, id: X.id, nm: X.name, p: X.p, md: X.md, d: X.end && X.end < Date.now() ? X.end : Date.now(), n: X.n, r, e, s, t: Math.round(t), pc: X.pc || 0, a: X.a, m: X.m, pt: X.pt.map(Math.round), q: fixed ? 0 : X.q };
+    const fixed = X.p && !(X.id in EXTRA), R = { k: X.k, id: X.id, nm: X.name, p: X.p, md: X.md, sv: Date.now(), d: X.end && X.end < Date.now() ? X.end : Date.now(), n: X.n, r, e, s, t: Math.round(t), pc: X.pc || 0, a: X.a, m: X.m, pt: X.pt.map(Math.round), q: fixed ? 0 : X.q };
     P.mocks.push({ d: R.d, n: R.n, r, u: X.name, k: R.k }); save();
-    saveResults([R, ...results()].slice(0, 40));
+    saveResults([R, ...results()].slice(0, 120));
     X = null; ls.del('tn-exam'); if (auto) toast('Time is over. Your exam is submitted.'); location.hash = '#result-' + R.k;
   }
   // called by the router before every page: stop the clock, keep the exam
@@ -273,7 +274,7 @@ window.TN_VIEWS = H => {
       <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">${esc(R.nm)} · ${new Date(R.d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
         <div class="bigm" id="rs"><b>${mk(r)}</b> of ${R.n * 1.5} marks</div><p>${r} of ${R.n} right (${pc}%) in ${mins(R.t)}${R.pc ? `, paused ${R.pc === 1 ? 'once' : R.pc + ' times'}` : ''}. ${pc >= 75 ? 'மிக நன்று! Keep this level.' : pc >= 50 ? 'Good base. Fix the topics below and try again.' : 'A start. Read the topics below, then take it again.'}</p>
         <div class="tiles"><div><b>${r}</b>right</div><div><b>${cnt('w')}</b>wrong</div><div><b>${cnt('e')}</b>answer not known</div><div><b>${cnt('s')}</b>no answer</div></div>
-        <div class="row" style="margin-top:12px"><button class="btn sm" data-log="${R.k}">${ic(R.lg ? 'circle-check' : 'brain')} ${R.lg ? 'Saved to second brain' : 'Save to second brain'}</button><a class="btn sm" href="#marks">${ic('trophy')} All my marks</a></div></div>
+        <div class="row" style="margin-top:12px"><button class="btn sm" data-log="${R.k}">${ic(R.lg ? 'circle-check' : 'brain')} ${R.lg ? 'Saved to second brain' : 'Save to second brain'}</button><a class="btn sm" href="#marks">${ic('trophy')} All my marks</a><a class="btn sm" href="#wrong">${ic('circle-x')} All my wrong answers</a></div></div>
       ${facts ? `<div class="card">${facts}</div>` : ''}
       <div class="cols"><div class="card"><h3>${ic('chart-column')} Unit by unit, weakest first</h3>${G.map(v => meter(`${+v.k <= 10 ? 'U' + v.k + ' · ' : ''}${esc(un(v.k).name)}`, v, `#u${v.k}`)).join('')}<h3>Theory and sums</h3>${ts.map(v => meter(v.k, v)).join('')}</div>
       <div>${timeCard(rows, R)}<div class="card"><h3>${ic('target')} Read these first</h3>${weak.length ? weak.map(v => { const [n, it] = v.k.split('-'); return `<a class="lk" href="#u${n}-${it}-read"><span><b>${esc(ttl(+n, it))}</b><span class="tiny">Unit ${n} · ${v.a - v.r} of ${v.a} missed</span></span>›</a>`; }).join('') : '<p class="small">Nothing missed. மிக நன்று!</p>'}</div>

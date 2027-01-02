@@ -2,7 +2,7 @@
 // time it is opened (or when "Save this unit for offline" is pressed). Data files are refreshed from the network
 // when online so new questions arrive; pictures never change, so they come from the cache.
 const V = 'tnpsc-ae-2';
-const SHELL = ['./', 'index.html', 'exams.js?v=22', 'menu.js?v=22', 'app.js?v=22', 'manifest.json', 'icon-192.png', 'data/units.json',
+const SHELL = ['./', 'index.html', 'exams.js?v=22', 'menu.js?v=22', 'wrong.js?v=22', 'app.js?v=22', 'manifest.json', 'icon-192.png', 'data/units.json',
   'data/papers.json', 'data/concepts.json', 'data/strategy.json', 'data/classes.json', 'data/constants.json', 'data/drive.json',
   'fonts/stix-two-text-latin-400-normal.woff2', 'fonts/stix-two-text-latin-400-italic.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

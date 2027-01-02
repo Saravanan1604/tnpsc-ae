@@ -1,6 +1,6 @@
 /* TNPSC AE app: the menu that slides in from the right, my marks, the second brain log, settings, exam pattern, wrong answers.
    Loaded before app.js. app.js calls TN_MENU(helpers) and adds these routes:
-   #const  #const-10 (numbers of one unit)  #drive  #drive-5 (Drive videos and cards)  #marks  #wrong  #facts  #set  #help
+   #const  #const-10 (numbers of one unit)  #drive  #drive-5 (Drive videos and cards)  #marks  #facts  #set  #help
    Kept on this device only: tn-brain (address of the private notes the marks are saved to), tn-size (question text size). */
 window.TN_MENU = H => {
   const { $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, qCard, setNav, crumbs, P, TV, route, theme } = H;
@@ -135,23 +135,6 @@ window.TN_MENU = H => {
   /* =====================================================================================
      WRONG ANSWERS · EXAM PATTERN · SETTINGS · HOW TO USE
      ===================================================================================== */
-  const W = { u: 0, p: 0 };
-  async function vWrong() {
-    setNav('menu'); main.innerHTML = '<div class="card">Finding your wrong answers…</div>';
-    const I = await units(), R = I.units.filter(u => u.ready); await Promise.all([...R.map(u => unit(u.n)), unit('me')]); if (location.hash !== '#wrong') return;
-    const all = [...R.map(u => u.n), 'me', 'mm', 'mh'].flatMap(k => Object.keys(UD[k].Q).filter(id => P.a[id] && !P.a[id][0]).map(id => ({ k, id, u: typeof k === 'number' ? k : UD[k].Q[id].u, t: P.a[id][2] || 0 }))).sort((a, b) => b.t - a.t);
-    const us = [...new Set(all.map(x => x.u))].sort((a, b) => a - b), nm = n => R.find(u => u.n === n).name; if (!us.includes(W.u)) W.u = 0;
-    const draw = top => {
-      const Z = all.filter(x => !W.u || x.u === W.u), n = Math.max(1, Math.ceil(Z.length / 15)); W.p = Math.min(W.p, n - 1);
-      $('#wl').innerHTML = Z.slice(W.p * 15, W.p * 15 + 15).map(x => qCard(UD[x.k], x.id)).join('') + TV.pager(W.p, n); TV.onPage(p => { W.p = p; draw(1); }); if (top) $('#wl').scrollIntoView();
-    };
-    main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'My wrong answers'])}<h1>My wrong answers</h1>${all.length ? `<p class="muted" id="wi">${all.length} to win back, newest first. Answer again: when it is right, it leaves this list.</p>
-      <div class="row">${sayBtn('wi')}<a class="btn go" href="#mock-w">${ic('timer')} Test me on these</a></div>
-      <div class="flt"><label>Unit <select id="wu"><option value="0">All units (${all.length})</option>${us.map(n => `<option value="${n}"${n === W.u ? ' selected' : ''}>${n <= 10 ? n + ' · ' : ''}${esc(nm(n))} (${all.filter(x => x.u === n).length})</option>`).join('')}</select></label></div><div id="wl"></div>`
-      : `<div class="card"><p>No wrong answers yet. When you miss a question, it waits here for you.</p><a class="btn go" href="#exam">${ic('clipboard-check')} Take an exam</a></div>`}`;
-    if (all.length) { $('#wu').onchange = e => { W.u = +e.target.value; W.p = 0; draw(); }; draw(); }
-  }
-
   // every fixed number of units 1 to 10 on one page. Row: [name, value, paper question, note]
   async function vConst(n) {
     setNav('menu'); const C = await get('data/constants.json'), I = await units(), U = k => I.units.find(u => u.n === k), all = C.u.flatMap(u => u.g.flatMap(g => g[1]));
@@ -237,5 +220,5 @@ window.TN_MENU = H => {
       <li><span class="tiny">Once a week</span><b>Take one full paper as a real exam. The result shows which topics to read first.</b></li><li><span class="tiny">On the bus or in a shift break</span><b>Press Read aloud, or do 10 questions with “Make my own test”.</b></li><li><span class="tiny">No network</span><b>Open a unit and press “Save this unit for offline”.</b></li><li><span class="tiny">After an exam</span><b>Press “Save to second brain” to keep the marks in your notes.</b></li></ol>${sayBtn('hu')}</div>`;
   }
 
-  return { vMarks, vWrong, vFacts, vConst, vDrive, vSet, vHelp, close: () => { if (on) shut(); } };
+  return { vMarks, vFacts, vConst, vDrive, vSet, vHelp, close: () => { if (on) shut(); } };
 };
