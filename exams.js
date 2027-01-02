@@ -14,7 +14,7 @@ window.TN_VIEWS = H => {
   const conc = async () => CC ||= await get('data/concepts.json').then(D => { D.n = {}; D.c.forEach(c => { D.n[c.n] = c; }); return D; });
   const strat = async () => SS ||= await get('data/strategy.json');
   const classes = async () => CL ||= await get('data/classes.json').catch(() => null);
-  const YR = [['a26', 'Aug 2026'], ['m26', 'Mar 2026'], ['a25', 'Aug 2025'], ['n24', 'Nov 2024'], ['o24', 'Oct 2024'], ['j24', 'Jan 2024']];   // newest first
+  const YR = [['a26', 'Aug 2026'], ['m26', 'Mar 2026'], ['a25', 'Aug 2025'], ['n24', 'Nov 2024'], ['o24', 'Oct 2024'], ['j24', 'Jan 2024'], ['y22', '2022'], ['y19', '2019'], ['m18', 'May 2018'], ['f18', 'Feb 2018']];   // newest first
   const yr = Object.fromEntries(YR), OLD = YR.slice().reverse();
   const refNm = r => { const [p, n] = r.split('-'); return `${yr[p]} Q${n}`; };
   const refA = r => `<a class="chip ref" href="#pyq-${r}">${refNm(r)}</a>`;
@@ -31,15 +31,15 @@ window.TN_VIEWS = H => {
   const load = L => Promise.all([...new Set(L)].map(unit));
   const seg = (name, L, v) => `<div class="seg" role="radiogroup">${L.map(([k, t]) => `<label><input type="radio" name="${name}" value="${k}" ${String(k) === String(v) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
   const pick = n => { const e = $(`input[name="${n}"]:checked`); return e && e.value; };
-  // six small boxes, oldest paper on the left: in which papers an idea or a topic came, and how many times
+  // one small box for each paper, oldest on the left: in which papers an idea or a topic came, and how many times
   const strip = f => `<span class="ps">${OLD.map(([k, n]) => { const c = f(k); return `<i class="p${Math.min(c, 4)}" title="${n}: ${plural(c, 'question')}">${c || '·'}</i>`; }).join('')}</span>`;
-  const stripHead = `<span class="ps ph" aria-hidden="true">${OLD.map(([, n]) => `<i>${n.replace(' 20', ' ')}</i>`).join('')}</span>`;
+  const stripHead = `<span class="ps ph" aria-hidden="true">${OLD.map(([, n]) => `<i>${n.replace(' 20', '<br>')}</i>`).join('')}</span>`;
   const stripRefs = r => strip(k => r.filter(x => x.startsWith(k + '-')).length);
 
   /* ---------- the ways to study, shown on the home page ---------- */
   const MODES = [['#exam', 'clipboard-check', '#0f766e', 'Exams', 'Full papers with a clock, like the real computer test'],
-    ['#pyq', 'files', '#2563eb', 'Past papers', '6 Paper II and 10 Paper I papers, year by year'],
-    ['#ask', 'search', '#ea580c', 'Which question asked', 'Search 1,200 real questions and see what repeats'],
+    ['#pyq', 'files', '#2563eb', 'Past papers', '10 Paper II and 10 Paper I papers, year by year'],
+    ['#ask', 'search', '#ea580c', 'Which question asked', 'Search 2,000 real questions and see what repeats'],
     ['#strat', 'target', '#16a34a', 'Topic strategy', 'What to study first, and how each topic is asked'],
     ['#class', 'graduation-cap', '#db2777', 'My class', 'Key points of your classes, with their past questions'],
     ['#const', 'calculator', '#0891b2', 'Constant numbers', 'Solar, wind and every other fixed number, on one page'],
@@ -337,7 +337,7 @@ window.TN_VIEWS = H => {
   }
 
   /* =====================================================================================
-     WHICH QUESTION WAS ASKED: search the 1,200 real questions, and the ideas that repeat
+     WHICH QUESTION WAS ASKED: search the 2,000 real questions, and the ideas that repeat
      ===================================================================================== */
   const AF = { q: '', u: 0, pp: 2 };
   const plain = s => String(s).replace(/<[^>]+>/g, '').normalize('NFKC').replace(/\u0304/g, '').toLowerCase();
@@ -346,19 +346,19 @@ window.TN_VIEWS = H => {
     setNav('tnq'); const D = await conc(), S = await strat(), I = await units();
     const T = {}; S.u.forEach(u => u.t.forEach(t => { T[u.n + t.i] = t.t; }));
     const HAY = vAsk.hay ||= Object.entries(D.q).map(([r, v]) => [r, plain(`${v[2]} ${v[8] || ''} ${v[4]} ${T[v[0] + v[6]] || ''} ${v[7] ? D.n[v[7]].t : ''}`)]);
-    main.innerHTML = `<h1>Which question was asked?</h1><p class="muted" id="aki">Type a word to find it in the last six Paper II papers: 1,200 real questions. Or open an idea that TNPSC asked again.</p>${qTabs('#ask')}
+    main.innerHTML = `<h1>Which question was asked?</h1><p class="muted" id="aki">Type a word to find it in the ten Paper II papers since 2018: 2,000 real questions. Or open an idea that TNPSC asked again.</p>${qTabs('#ask')}
       <label class="srch">${ic('search')}<input id="aq" type="search" placeholder="hunting, skin effect, 8085, M26 45…" value="${esc(AF.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search the real questions"></label><div id="al"></div>`;
     const draw = () => {
-      const s = AF.q.trim().toLowerCase(), code = s.match(/^([amnoj]2[456])[\s-]*q?(\d{1,3})$/), mod = s.match(/^([emh])\s*-?(\d{1,3})$/);
+      const s = AF.q.trim().toLowerCase(), code = s.replace(/^20(22|19)\b/, 'y$1').match(/^([amnoj]2[456]|y22|y19|m18|f18)[\s-]*q?(\d{1,3})$/), mod = s.match(/^([emh])\s*-?(\d{1,3})$/);
       if (s.length > 1) {
         const w = s.split(/\s+/), Z = HAY.filter(([, t]) => w.every(x => t.includes(x))).map(x => x[0]).sort((a, b) => YR.findIndex(y => a.startsWith(y[0])) - YR.findIndex(y => b.startsWith(y[0])) || a.split('-')[1] - b.split('-')[1]);
         const C = D.c.filter(c => w.every(x => plain(c.t + ' ' + c.f).includes(x))), jump = code && D.q[`${code[1]}-${+code[2]}`] ? askRow(D, `${code[1]}-${+code[2]}`) : mod && +mod[2] <= 200 && +mod[2] ? `<a class="qa" href="#pyq-m${mod[1]}-${+mod[2]}"><span class="qr">Model paper</span><span class="qt2">Question ${+mod[2]}</span></a>` : '';
         const per = YR.map(([k, n]) => [n, Z.filter(r => r.startsWith(k + '-')).length]).filter(x => x[1]);
-        $('#al').innerHTML = `${jump}${C.length ? `<h2>Repeated ideas <span class="tiny">${C.length}</span></h2>${C.slice(0, 6).map(conRow).join('')}` : ''}<h2>${plural(Z.length, 'real question')} <span class="tiny">${per.map(([n, c]) => `${n}: ${c}`).join(' · ')}</span></h2>${Z.slice(0, 60).map(r => askRow(D, r)).join('') || (jump ? '' : `<div class="card">“${esc(AF.q)}” did not come in these six papers. It is a new word for TNPSC, or it is spelled another way. Try a shorter word.</div>`)}${Z.length > 60 ? '<p class="tiny">Showing the first 60. Add one more word to narrow it.</p>' : ''}`;
+        $('#al').innerHTML = `${jump}${C.length ? `<h2>Repeated ideas <span class="tiny">${C.length}</span></h2>${C.slice(0, 6).map(conRow).join('')}` : ''}<h2>${plural(Z.length, 'real question')} <span class="tiny">${per.map(([n, c]) => `${n}: ${c}`).join(' · ')}</span></h2>${Z.slice(0, 60).map(r => askRow(D, r)).join('') || (jump ? '' : `<div class="card">“${esc(AF.q)}” did not come in these ten papers. It is a new word for TNPSC, or it is spelled another way. Try a shorter word.</div>`)}${Z.length > 60 ? '<p class="tiny">Showing the first 60. Add one more word to narrow it.</p>' : ''}`;
         return;
       }
       const L = D.c.filter(c => (!AF.u || c.u === AF.u) && c.pp >= AF.pp).sort((a, b) => b.pp - a.pp || b.r.length - a.r.length || a.u - b.u);
-      $('#al').innerHTML = `<div class="flt"><label>Unit <select id="au"><option value="0">All units</option>${I.units.filter(u => u.n <= 10).map(u => `<option value="${u.n}" ${u.n === AF.u ? 'selected' : ''}>${u.n} · ${esc(u.name)}</option>`).join('')}</select></label>${seg('ap', [[2, '2 or more papers'], [3, '3 or more'], [4, '4 or more']], AF.pp)}</div>
+      $('#al').innerHTML = `<div class="flt"><label>Unit <select id="au"><option value="0">All units</option>${I.units.filter(u => u.n <= 10).map(u => `<option value="${u.n}" ${u.n === AF.u ? 'selected' : ''}>${u.n} · ${esc(u.name)}</option>`).join('')}</select></label>${seg('ap', [[2, '2 or more papers'], [4, '4 or more'], [6, '6 or more']], AF.pp)}</div>
         <h2>Ideas TNPSC asked again <span class="tiny">${L.length}</span></h2><div class="conh"><span class="tiny">Numbers show how many times it came in each paper</span>${stripHead}</div>${L.map(conRow).join('') || '<div class="card">No idea came that many times in this unit. Choose “2 or more papers”.</div>'}`;
       $('#au').onchange = e => { AF.u = +e.target.value; draw(); }; $$('input[name="ap"]').forEach(e => { e.onchange = () => { AF.pp = +e.value; draw(); }; });
     };
@@ -370,7 +370,7 @@ window.TN_VIEWS = H => {
     setNav('tnq'); const D = await conc(), c = D.n[n]; if (!c) return vAsk(); const I = await units(), S = await strat(), U = I.units.find(u => u.n === c.u), T = S.u[c.u - 1].t.find(t => t.i === c.i);
     const L = D.c.slice().sort((a, b) => a.u - b.u || a.n - b.n), k = L.indexOf(c), prev = L[k - 1], next = L[k + 1], st = c.s || [], any = st.some(Boolean);
     main.innerHTML = `${crumbs(['#ask', 'Which question asked'], [0, c.t])}
-      <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">Unit ${c.u} · ${esc(U.name)}</div><h1>${esc(c.t)}</h1><p>Asked ${c.r.length} times in ${c.pp} of the last 6 papers.</p><div class="conh light">${stripHead}${stripRefs(c.r)}</div></div>
+      <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">Unit ${c.u} · ${esc(U.name)}</div><h1>${esc(c.t)}</h1><p>Asked ${c.r.length} times in ${c.pp} of the ten papers.</p><div class="conh light">${stripHead}${stripRefs(c.r)}</div></div>
       <div class="card" id="ci">${any ? `<ol class="see">${[['See this in the question', st[0]], ['Picture to remember', st[1]], ['Write this', st[2]]].filter(x => x[1]).map(([h, t]) => `<li><span class="tiny">${h}</span><b>${t}</b></li>`).join('')}</ol>` : ''}
         <h3>What to know</h3><div class="ff2">${c.f}</div>${c.m ? `<div class="hook">${ic('lightbulb')} ${c.m}</div>` : ''}${c.x ? `<p>${c.x}</p>` : ''}${c.z ? `<p class="trap">${ic('triangle-alert')} <span><b>Trap:</b> ${c.z}</span></p>` : ''}
         <h3>One of them, solved <a class="chip ref" href="#pyq-${c.w[0]}">${refNm(c.w[0])}</a></h3><p>${c.w[1]}</p></div>
@@ -391,7 +391,7 @@ window.TN_VIEWS = H => {
     const R = I.units.filter(u => u.n <= 10).sort((a, b) => b.q - a.q || tot(b.n) - tot(a.n)), mx = Math.max(...R.map(u => u.q));
     const l3 = YR.slice(0, 3).map(y => y[0]), new3 = all.filter(([r]) => l3.includes(r.split('-')[0])), s3 = Math.round(new3.filter(([, v]) => v[5] === 'S').length / 3), rep = OLD.map(([k, n], i) => { const before = OLD.slice(0, i).map(x => x[0]); const c = i ? all.filter(([r, v]) => r.startsWith(k + '-') && v[7] && D.n[v[7]].r.some(x => before.includes(x.split('-')[0]))).length : 0; return [n, c]; }).slice(1);
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Topic strategy'])}<div class="card hero"><h1>${ic('target')} How to win Paper II</h1><p id="sh">200 questions, 300 marks, three hours. Most questions are one-line theory. The sums need one or two steps. What TNPSC asked before, it asks again.</p>${sayBtn('sh')}
-        <div class="tiles"><div><b>${200 - s3}</b>theory, last 3 papers</div><div><b>${s3}</b>sums, last 3 papers</div><div><b>${D.c.length}</b>ideas repeat</div><div><b>${rep[rep.length - 1][1]}</b>of 200 were old ideas in ${OLD[5][1]}</div></div></div>
+        <div class="tiles"><div><b>${200 - s3}</b>theory, last 3 papers</div><div><b>${s3}</b>sums, last 3 papers</div><div><b>${D.c.length}</b>ideas repeat</div><div><b>${rep[rep.length - 1][1]}</b>of 200 were old ideas in ${YR[0][1]}</div></div></div>
       <div class="card"><h3>Where the marks are</h3><p class="tiny">Official questions per unit. Open a unit for its study order and topics.</p>${R.map(u => `<a class="mtr" href="#strat-${u.n}"><span class="mt">U${u.n} · ${esc(u.name)}</span><span class="mv"><b>${u.q}</b> Qs</span><span class="bar"><i style="width:${u.q / mx * 100}%"></i></span></a>`).join('')}</div>
       <div class="card"><h3>Old ideas keep coming back</h3><p class="tiny">Questions built on an idea that an earlier paper already had, out of 200.</p>${rep.map(([n, c]) => `<div class="mtr"><span class="mt">${n}</span><span class="mv"><b>${c}</b></span><span class="bar"><i style="width:${c / 2}%"></i></span></div>`).join('')}<a class="btn sm" href="#ask">${ic('repeat')} See the ${D.c.length} ideas</a></div>
       <div class="card" id="sp"><h3>In the exam hall: three rounds</h3><ol class="see"><li><span class="tiny">First 90 minutes</span><b>All the theory you know. Read, choose, Save and Next.</b></li><li><span class="tiny">Next 60 minutes</span><b>One-formula sums. Mark the long ones for review.</b></li><li><span class="tiny">Last 30 minutes</span><b>Marked questions, then a best guess for every empty one.</b></li></ol>
@@ -400,13 +400,14 @@ window.TN_VIEWS = H => {
   async function vStratUnit(n) {
     setNav('menu'); const S = await strat(), D = await conc(), I = await units(), s = S.u[n - 1], U = I.units.find(u => u.n === n); if (!s) return vStrat();
     const sum = t => t.c.reduce((a, b) => a + b, 0), T = s.t.slice().sort((a, b) => sum(b) - sum(a)), at = i => S.p[i][0], nm = i => (s.t.find(t => t.i === i) || {}).t, all = T.reduce((a, t) => a + sum(t), 0), sm = T.reduce((a, t) => a + t.s, 0);
+    const N4 = ['a26', 'm26', 'a25', 'o24'], cnt = (t, on) => t.c.reduce((a, c, j) => a + (N4.includes(S.p[j][0]) === on ? c : 0), 0), old = t => cnt(t, false), miss = s.t.filter(t => cnt(t, true) <= 2 && old(t) >= 5).sort((a, b) => old(b) - old(a)).slice(0, 5);
     const per = S.p.map((_, j) => s.t.reduce((a, t) => a + t.c[j], 0));
     main.innerHTML = `${crumbs(['#home', 'Home'], ['#strat', 'Topic strategy'], [0, 'Unit ' + n])}
-      <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">Unit ${n}</div><h1>${esc(U.name)}</h1><p>${U.q} questions in the official split. The last six papers had ${Math.min(...per)} to ${Math.max(...per)}. ${Math.round(sm / all * 100)}% were sums.</p><div class="conh light">${stripHead}${strip(k => per[S.p.findIndex(p => p[0] === k)]).replace(/p4/g, 'p2')}</div></div>
+      <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">Unit ${n}</div><h1>${esc(U.name)}</h1><p>${U.q} questions in the official split. The newest three papers had ${per.slice(0, 3).join(', ')}. The older ones had ${Math.min(...per.slice(3))} to ${Math.max(...per.slice(3))}. ${Math.round(sm / all * 100)}% were sums.</p><div class="conh light">${stripHead}${strip(k => per[S.p.findIndex(p => p[0] === k)]).replace(/p4/g, 'p2')}</div></div>
       <div class="card"><h3>${ic('list-checks')} Study in this order</h3><ol class="ord" id="so">${s.f.map(([t, L]) => `<li>${t}${L.length ? `<div>${L.map(i => `<a class="chip ref" href="#u${n}-${i}-read">${esc(nm(i) || i)}</a>`).join('')}</div>` : ''}</li>`).join('')}</ol>${sayBtn('so')}</div>
-      <div class="card"><h3>${ic('eye')} What the papers show</h3><ul class="small" id="sb">${s.o.map(x => `<li>${x}</li>`).join('')}</ul><p class="tiny">Written from the four papers of Oct 2024 to Aug 2026.</p>${sayBtn('sb')}</div>
+      <div class="card"><h3>${ic('eye')} What the papers show</h3><ul class="small" id="sb">${s.o.map(x => `<li>${x}</li>`).join('')}</ul><p class="tiny">Written from four papers: Oct 2024, Aug 2025, Mar 2026 and Aug 2026.</p>${miss.length ? `<p class="small">The other six papers asked these more often: ${miss.map(t => `<a class="chip ref" href="#u${n}-${t.i}-tn">${esc(t.t)} · ${old(t)}</a>`).join(' ')}</p>` : ''}${sayBtn('sb')}</div>
       <h2>Topics, most asked first</h2><div class="conh"><span class="tiny">Questions in each paper</span>${stripHead}</div>
-      ${T.map((t, i) => `<details class="tp"${i ? '' : ' open'}><summary><span class="cot"><b>${esc(t.t)}</b><span class="tiny">${sum(t) ? `${plural(sum(t), 'question')}${t.s ? ` · ${plural(t.s, 'sum')}` : ' · all theory'}` : 'not asked in these six papers'}</span></span>${strip(k => t.c[S.p.findIndex(p => p[0] === k)])}</summary>
+      ${T.map((t, i) => `<details class="tp"${i ? '' : ' open'}><summary><span class="cot"><b>${esc(t.t)}</b><span class="tiny">${sum(t) ? `${plural(sum(t), 'question')}${t.s ? ` · ${plural(t.s, 'sum')}` : ' · all theory'}` : 'not asked in these ten papers'}</span></span>${strip(k => t.c[S.p.findIndex(p => p[0] === k)])}</summary>
         <div class="tpb">${t.tip.length ? `<div class="tiny">How it is asked</div>${t.tip.map(x => `<p>${x}</p>`).join('')}` : ''}${t.con.length ? `<div class="tiny">Ideas that repeat</div><div>${t.con.map(c => `<a class="chip ref" href="#ask-${c}">${esc(D.n[c].t)} · ${D.n[c].pp} papers</a>`).join('')}</div>` : ''}
         <div class="row"><a class="btn sm go" href="#u${n}-${t.i}-read">${ic('book-open-text')} Read</a>${sum(t) ? `<a class="btn sm" href="#u${n}-${t.i}-tn">${ic('circle-help')} Past questions</a>` : ''}</div></div></details>`).join('')}
       <div class="row nx">${n > 1 ? `<a class="btn sm" href="#strat-${n - 1}">‹ Unit ${n - 1}</a>` : '<span></span>'}${n < 10 ? `<a class="btn sm" href="#strat-${n + 1}">Unit ${n + 1} ›</a>` : ''}</div>`;

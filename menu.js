@@ -138,7 +138,7 @@ window.TN_MENU = H => {
   // every fixed number of units 1 to 10 on one page. Row: [name, value, paper question, note]
   async function vConst(n) {
     setNav('menu'); const C = await get('data/constants.json'), I = await units(), U = k => I.units.find(u => u.n === k), all = C.u.flatMap(u => u.g.flatMap(g => g[1]));
-    const yr = r => { const [p, q] = r.split('-'); return `${{ a: 'Aug', m: 'Mar', n: 'Nov', o: 'Oct', j: 'Jan' }[p[0]]} ${p.slice(1)} Q${q}`; };
+    const yr = r => { const [p, q] = r.split('-'); return `${{ y22: '2022', y19: '2019', m18: 'May 18', f18: 'Feb 18' }[p] || { a: 'Aug', m: 'Mar', n: 'Nov', o: 'Oct', j: 'Jan' }[p[0]] + ' ' + p.slice(1)} Q${q}`; };
     const row = ([a, v, r, t]) => `<div class="cn" data-s="${esc((a + ' ' + v + ' ' + (t || '')).toLowerCase())}"${r ? ' data-r="1"' : ''}><span class="cna">${esc(a)}${r ? ` <a class="chip ref" href="#pyq-${r}" aria-label="Open the question, ${yr(r)}">${yr(r)}</a>` : ''}${t ? `<small>${esc(t)}</small>` : ''}</span><button class="cnv" tabindex="-1"><b>${esc(v)}</b></button></div>`;
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Constant numbers'])}<div class="card hero"><h1>${ic('calculator')} Constant numbers</h1><p id="cnh">${all.length} fixed numbers of all ten units on one page. ${all.filter(r => r[2]).length} of them came in real TNPSC papers.</p>${sayBtn('cnh')}</div>
       <div class="cnt"><input type="search" id="cnq" placeholder="Search: betz, LED, 8051…" aria-label="Search the numbers"><div class="row"><button class="btn sm" id="cnr" aria-pressed="false">${ic('star')} Asked in papers</button><button class="btn sm" id="cnx" aria-pressed="false">${ic('eye')} Hide the numbers</button></div></div>

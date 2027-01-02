@@ -133,10 +133,10 @@
   async function loadUnit(n) {
     const f = String(n).padStart(2, '0'), [U, X] = await Promise.all([get(`data/u${f}.json`), n > 10 ? get(`data/u${n}_books.json`).catch(() => null) : get(`data/x${f}.json`).catch(() => null)]);
     if (n > 10) { U.B = X; return U; }   // Paper I: school-book map
-    // one style of name for all six papers: month and year
+    // one style of name for all papers: month and year
     const PN = [['TNPSC CTSE EEE (400) 04/2026', 'Aug 2026'], ['TNPSC CTSE EEE (400) 09/2025', 'Aug 2025'], ['TNPSC EEE (400) PG-level paper', 'Oct 2024']];
     Object.values(U.Q).forEach(q => { const m = PN.find(m => q.src && q.src.startsWith(m[0])); if (m) q.src = 'TNPSC AE (400) ' + m[1] + q.src.slice(m[0].length); });
-    if (X) {   // Paper II: Mar 2026, Nov 2024 and Jan 2024 questions, and answer-key notes on the older ones
+    if (X) {   // Paper II: Mar 2026, Nov 2024, Jan 2024, 2022, 2019 and 2018 questions, and answer-key notes on the older ones
       Object.assign(U.Q, X.Q); U.items.forEach(it => { it.tn = it.tn.concat(X.items[it.id] || []); });
       Object.entries(X.A).forEach(([id, a]) => {
         const q = U.Q[id]; if (!q) return;
@@ -345,31 +345,31 @@
     const rows = W.units.map(u => `<tr><td>${u.rank}</td><td><a href="#weight-${u.unit}" data-wt="${u.unit}"><b>U${u.unit}</b> ${esc(u.name)}</a></td><td><b>${u.official}</b></td><td>${Math.min(...u.wb)}–${Math.max(...u.wb)}</td>
       <td style="min-width:110px"><div style="background:var(--chip);border-radius:6px;height:16px;position:relative"><i style="display:block;height:100%;border-radius:6px;width:${(u.wb_share / mx * 100).toFixed(0)}%;background:${col(u.unit)}"></i><span class="tiny" style="position:absolute;right:6px;top:0;line-height:16px;color:var(--ink)">${u.wb_share}%</span></div></td><td>${u.num_pct}%</td></tr>`).join('');
     const secs = W.units.slice().sort((a, b) => a.unit - b.unit).map(u => {
-      const T = W.topics.filter(t => t.unit === u.unit).sort((a, b) => b.total - a.total);
-      const tr = T.map(t => `<tr${t.total ? '' : ' style="opacity:.7"'}><td><a href="#u${t.unit}-${t.id}">${esc(t.topic)}</a>${t.top_subtopics ? `<div class="tiny">${esc(t.top_subtopics)}</div>` : ''}</td><td>${t.p0925}</td><td>${t.p0426}</td><td>${t.ppg}</td><td><b>${t.total}</b></td>
+      const T = W.topics.filter(t => t.unit === u.unit).sort((a, b) => b.all - a.all), J = L => t => L.reduce((a, j) => a + t.c[j], 0), nw = J([0, 1, 2, 3, 4, 5]), od = J([6, 7, 8, 9]);
+      const tr = T.map(t => `<tr><td><a href="#u${t.unit}-${t.id}">${esc(t.topic)}</a>${t.top_subtopics ? `<div class="tiny">${esc(t.top_subtopics)}</div>` : ''}</td><td>${nw(t)}</td><td>${od(t)}</td><td><b>${t.all}</b></td>
         <td>${depTag(t.depth)}<div class="tiny">${esc(t.note)}</div>${t.extra ? `<div class="small"><b>${esc(t.extra)}</b></div>` : ''}${t.ta ? `<details><summary class="tiny"><b>எந்த அளவு படிக்கணும்</b></summary>${depthBody(t, 'wd-' + t.unit + t.id)}${sayBtn('wd-' + t.unit + t.id)}</details>` : ''}</td></tr>`).join('');
       return `<details class="card" id="wt-${u.unit}" style="border-top:5px solid ${col(u.unit)}"${open == u.unit ? ' open' : ''}><summary><b>Unit ${u.unit} · ${esc(u.name)}</b> <span class="tiny">· rank ${u.rank} · official ${u.official} · asked ${Math.min(...u.wb)}–${Math.max(...u.wb)} a paper · ${u.num_pct}% sums</span></summary>
-        <div class="tw"><table><tr><th>Topic <span class="tiny">(top sub-topics)</span></th><th>Aug 25</th><th>Aug 26</th><th>Oct 24</th><th>Total</th><th>How deep</th></tr>${tr}</table></div><a class="btn sm" href="#u${u.unit}">${ic('book-open')} Open Unit ${u.unit}</a></details>`; }).join('');
+        <div class="tw"><table><tr><th>Topic <span class="tiny">(top sub-topics)</span></th><th>2024–26</th><th>2018–22</th><th>Total</th><th>How deep</th></tr>${tr}</table></div><a class="btn sm" href="#u${u.unit}">${ic('book-open')} Open Unit ${u.unit}</a></details>`; }).join('');
     const li = (L, f) => `<ul class="small">${L.map(f).join('')}</ul>`;
     const m1 = W.units[0];
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Weightage map'])}<h1>Past-paper weightage map</h1>
       <div class="card hero"><p>Use it to choose what to study first, and how far to go in each topic.</p>
-      <div class="tiles"><div><b>${t4}</b>of 200 from 4 units</div><div><b>${Math.round((W.total - W.sums) / W.total * 100)}%</b>theory</div><div><b>${Math.round(W.one_step / W.sums * 100)}%</b>of sums one-step</div><div><b>${W.three_plus}</b>of ${W.total} need 3+ steps</div></div></div>
+      <div class="tiles"><div><b>${t4}</b>of 200 from 4 units</div><div><b>${Math.round((W.all[0] - W.all[1]) / W.all[0] * 100)}%</b>theory</div><div><b>${Math.round(W.one_step / W.sums * 100)}%</b>of sums one-step</div><div><b>${W.three_plus}</b>of ${W.total} need 3+ steps</div></div></div>
       <div class="card"><h3>In short</h3><ol class="small" id="wt-sum">
         <li>${top4.map(u => esc(u.name)).join(', ')} give about half the paper: ${t4} of 200 in the official split.</li>
         <li>${esc(m1.name)} comes more than its share: ${Math.min(...m1.wb)} to ${Math.max(...m1.wb)} questions a paper, against ${m1.official}. Power Systems comes less: 15 to 27, against 30.</li>
-        <li>7 in 10 questions are theory. Of the sums, about 3 in 4 need just one formula.</li>
+        <li>About 2 in 3 questions are theory. Of the sums, about 3 in 4 need just one formula.</li><li>Before 2025 most units had about 20 questions each. From Aug 2025, Machines, Power Systems, Circuits and Renewable energy get more.</li>
         <li>The depth limit is two steps. Only ${W.three_plus} of ${W.total} questions needed three or more steps, so skip long GATE-style sums.</li>
-        <li>Most-asked theory: solar radiation, 8085 basics, errors in measurement and wind turbines.</li>
+        <li>Most-asked topics: ${W.top.slice(0, 4).map(t => esc(t[2].split(':')[0])).join(', ')}.</li>
         <li>சுருக்கமாக: இயந்திரங்கள், மின் அமைப்பு, சர்க்யூட், புதுப்பிக்கத்தக்க ஆற்றல் – பாதி கேள்விகள். கணக்குகள் இரண்டு படிக்கு மேல் போவதில்லை.</li></ol>
         <div class="row">${sayBtn('wt-sum')}<a class="btn sm" href="${SITE}tnpsc/weightage/TNPSC-AE-PYQ-Weightage-Map.html" target="_blank" rel="noopener">${ic('file-text')} Full page</a><a class="btn sm" href="${SITE}tnpsc/weightage/unit_counts.csv" download>${ic('download')} Unit CSV</a><a class="btn sm" href="${SITE}tnpsc/weightage/topic_counts.csv" download>${ic('download')} Topic CSV</a></div></div>
       <div class="card"><h3>${ic('chart-column')} Units ranked</h3><p class="tiny">Official = TNPSC syllabus split. Asked = range in the last 4 papers (${W.papers.unit.join(', ')}). Share = of all 800 questions. Sums = share of numerical questions.</p>
         <div class="tw"><table><tr><th>#</th><th>Unit</th><th>Official</th><th>Asked</th><th>Share</th><th>Sums</th></tr>${rows}</table></div></div>
-      <h2>Topic by topic</h2><p class="small muted">Questions per topic in the ${W.papers.topic.join(', ')} papers, and how deep they went. Tap a unit to open it, and a topic to study it.</p>${secs}
-      <div class="card"><h3>${ic('flame')} Most-asked sub-topics</h3>${li(W.hot, ([n, s, c]) => `<li><b>${esc(s)}</b> <span class="tiny">U${n}</span> · ${c}</li>`)}</div>
-      <div class="card"><h3>Never asked in these 3 papers</h3><p class="tiny">In the syllabus but no question yet. Read the basics once, do not go deep.</p>${li(W.never, ([n, id, t, g]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a>${g ? ` <span class="tiny">(GATE asked ${g})</span>` : ''}</li>`)}</div>
-      <div class="card"><h3>GATE asks a lot, TNPSC very little</h3><p class="tiny">Stop at the basics here.</p>${li(W.gheavy, ([n, id, t, g, k]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a> <span class="tiny">GATE ${g} · TNPSC ${k}</span></li>`)}</div>
-      <div class="card"><h3>How the counts were made</h3><ul class="small"><li>Topic counts: the 600 TNPSC questions in this app, from the ${W.papers.topic.join(', ')} papers. The strategy page has topic counts for all six papers since Jan 2024.</li><li>Older papers (2017–2024 AE, CES, CTS) are not in these counts.</li><li>Some questions fit two units, so each unit can be off by 1–3 questions a paper.</li><li>Depth is from the worked solution: one formula, two steps, or three or more.</li></ul></div>`;
+      <h2>Topic by topic</h2><p class="small muted">Questions per topic in the ten Paper II papers since 2018, and how deep they went. Tap a unit to open it, and a topic to study it.</p>${secs}
+      <div class="card"><h3>${ic('flame')} Most-asked topics</h3><p class="tiny">Questions in all ten papers, out of 2,000.</p>${li(W.top, ([n, id, t, c]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a> · ${c}</li>`)}</div>
+      <div class="card"><h3>Least-asked topics</h3><p class="tiny">Every topic came at least once. Read the basics of these once, do not go deep.</p>${li(W.low, ([n, id, t, c]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a> · ${c}</li>`)}</div>
+      <div class="card"><h3>GATE asks, TNPSC very little</h3><p class="tiny">Stop at the basics here.</p>${li(W.gheavy, ([n, id, t, g, k]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a> <span class="tiny">GATE ${g} · TNPSC ${k}</span></li>`)}</div>
+      <div class="card"><h3>How the counts were made</h3><ul class="small"><li>Topic counts: all 2,000 questions of the ten Paper II papers, from Feb 2018 to Aug 2026.</li><li>Unit ranges and shares: only the last four papers listed above.</li><li>Steps in a sum and the sub-topic names: 600 questions from ${W.papers.topic.join(', ')}.</li><li>Some questions fit two units, so each unit can be off by 1–3 questions a paper.</li></ul></div>`;
     $$('[data-wt]').forEach(a => a.onclick = e => { e.preventDefault(); const d = $('#wt-' + a.dataset.wt); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } });
     if (open) { const d = $('#wt-' + open); if (d) setTimeout(() => d.scrollIntoView(), 50); }
   }

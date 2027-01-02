@@ -6,17 +6,17 @@ A free study and exam app for the TNPSC Assistant Engineer (Electrical) exam. It
 
 | Part | What it does |
 |---|---|
-| Exams | Six Paper II papers and ten Paper I papers with the real pattern: 200 questions, 300 marks, 3 hours. New papers, repeated ideas and your own tests too |
+| Exams | Ten Paper II papers and ten Paper I papers with the real pattern: 200 questions, 300 marks, 3 hours. New papers, repeated ideas and your own tests too |
 | Past papers | Every question with its answer and why each option is right or wrong |
-| Which question asked | Search 1,200 real questions, and see the ideas TNPSC asked again |
+| Which question asked | Search 2,000 real questions, and see the ideas TNPSC asked again |
 | My class | 27 short lessons, each with the past questions on the same ideas |
 | Strategy | What to study first in each unit, from the past papers |
 | My marks | Marks, weak units and wrong answers. Kept on your own device |
 
 ## About the answers
 
-- October 2024 and August 2025: TNPSC final keys.
-- August 2026, November 2024 and January 2024: TNPSC tentative keys, so an answer may still change.
+- 2022, October 2024 and August 2025: TNPSC final keys.
+- August 2026, November 2024, January 2024, 2019 and both 2018 papers: TNPSC tentative keys. Doubtful answers have a note.
 - March 2026: no readable key, so these are worked answers.
 
 ## For editing
