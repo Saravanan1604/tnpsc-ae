@@ -44,18 +44,18 @@ window.TN_VIEWS = H => {
     ['#class', 'graduation-cap', '#db2777', 'My class', 'Key points of your classes, with their past questions']];
   const modeTiles = () => `<div class="modes">${MODES.map(([h, i, c, t, s]) => `<a href="${h}" style="--c:${c}"><b class="mi">${ic(i)}</b><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div>`;
   const left = () => X.end ? (X.end - Date.now()) / 1000 : X.left;   // real exam: the clock runs even when the app is closed
-  const resumeCard = () => !X ? '' : `<a class="card resume" href="#run"><b class="mi">${ic(X.ck && left() <= 0 ? 'trophy' : 'play')}</b><span><b>${X.ck && left() <= 0 ? 'Time is over' : 'Continue your exam'}: ${esc(X.name)}</b><small>${X.ck && left() <= 0 ? 'Open it to see your marks.' : `${X.a.filter(a => a >= 0).length} of ${X.n} answered${X.ck ? ` · ${mins(left())} left. ${X.end ? 'The clock is running.' : 'The clock is stopped.'}` : ''}`}</small></span></a>`;
+  const resumeCard = () => !X ? '' : `<a class="card resume" href="#run"><b class="mi">${ic(X.ck && left() <= 0 ? 'trophy' : 'play')}</b><span><b>${X.ck && left() <= 0 ? 'Time is over' : X.pz ? 'Exam paused' : 'Continue your exam'}: ${esc(X.name)}</b><small>${X.ck && left() <= 0 ? 'Open it to see your marks.' : `${X.a.filter(a => a >= 0).length} of ${X.n} answered${X.ck ? ` · ${mins(left())} left. ${X.end ? 'The clock is running.' : X.pz ? 'Tap to resume.' : 'The clock is stopped.'}` : ''}`}</small></span></a>`;
 
   /* =====================================================================================
      EXAMS
-     X = exam in progress: k id name p(aper) q:[[unit,qid]] n a:[-1 none, 0-3 option, 4 = E] v:[visited] m:[marked] pt:[seconds on each] i left lim end(real clock) used md(mode) rule ck e
+     X = exam in progress: k id name p(aper) q:[[unit,qid]] n a:[-1 none, 0-3 option, 4 = E] v:[visited] m:[marked] pt:[seconds on each] i left lim end(real clock) used md(mode) rule ck e pz(paused: end is 0 until Resume) pc(times paused)
      ===================================================================================== */
   let X = ls.get('tn-exam', null), clock = 0, last = 0, sel = -1;
   if (X && (!X.q || !X.a || !X.pt)) X = null;
   const keep = () => { if (X && !ls.set('tn-exam', X)) toast('This phone is out of storage space, so the exam may not be saved.'); };
   const results = () => ls.get('tn-exams', []);
   const saveResults = L => { while (!ls.set('tn-exams', L) && L.length > 1) L = L.slice(0, -1); };   // drop the oldest if storage is full
-  const MODE = { real: ['timer', 'Real exam', 'The clock never stops, even if you close the app.'], easy: ['repeat', 'Practice', 'The clock stops when you leave. Every tap is saved.'], free: ['book-open-text', 'No clock', 'Take your time. Every tap is saved.'] };
+  const MODE = { real: ['timer', 'Real exam', 'The clock runs even if you close the app. Only Pause stops it.'], easy: ['repeat', 'Practice', 'The clock stops when you leave. Every tap is saved.'], free: ['book-open-text', 'No clock', 'Take your time. Every tap is saved.'] };
   const modePick = omr => { const md = localStorage.getItem('tn-mode') || 'real'; return `<div class="mpick">${Object.entries(MODE).map(([k, [i, t, s]]) => `<label><input type="radio" name="xm" value="${k}" ${k === md ? 'checked' : ''}><b class="mi">${ic(i)}</b><span><b>${t}</b><small>${s}${k === 'real' && !omr ? ' An answer counts only after Save & Next.' : ''}</small></span></label>`).join('')}</div>`; };
 
   const OFFICIAL = [25, 20, 20, 15, 25, 30, 15, 15, 10, 25];   // questions per unit in the syllabus, units 1 to 10
@@ -69,7 +69,7 @@ window.TN_VIEWS = H => {
     const best = id => { const r = R.filter(x => x.id === id); return r.length ? Math.max(...r.map(x => x.r)) : null; };
     const row = (p, t, s) => { const b = best(p.id); return `<a class="item" href="#exam-${p.id}" style="--u:var(--brand)"><span class="n">${ic(p.id === 'new' ? 'shuffle' : p.id === 'rep' ? 'repeat' : 'clipboard-check')}</span><span class="t"><b>${esc(t || p.name)}</b><span class="tiny">${s || `${p.n} questions · ${dur(p.min)}${p.key === 'x' ? '' : ' · ' + KEY[p.key][1].toLowerCase()}`}</span></span>${b == null ? '' : `<span class="best"><b>${mk(b)}</b><small>best</small></span>`}<span aria-hidden="true">›</span></a>`; };
     const by = k => L.filter(p => p.p === k);
-    main.innerHTML = `<div class="card hero"><h1>${ic('clipboard-check')} Exams</h1><p id="xh">Same as the real computer test: 200 questions, 3 hours, one and a half marks each. Choose the real clock that never stops, or a practice clock you can pause for your shift.</p>${sayBtn('xh')}</div>
+    main.innerHTML = `<div class="card hero"><h1>${ic('clipboard-check')} Exams</h1><p id="xh">Same as the real computer test: 200 questions, 3 hours, one and a half marks each. You can pause any exam and resume it later, for example after your shift.</p>${sayBtn('xh')}</div>
       ${resumeCard()}
       <h2>Real Paper II papers <span class="tiny">Electrical, code 400</span></h2><div class="two">${by('II').map(p => row(p)).join('')}</div>
       <h2>Practice papers</h2><div class="two">${row(EXTRA.new, 0, '200, 100 or 50 questions · new mix every time')}${row(EXTRA.rep, 0, '25, 50 or 100 questions · ideas TNPSC asked again')}${by('M').map(p => row(p)).join('')}
@@ -148,16 +148,16 @@ window.TN_VIEWS = H => {
     document.body.classList.add('exam-on'); main.classList.add('wide');
     main.innerHTML = `<div class="xtop"><button class="ib" id="xexit" aria-label="Save and leave the exam" title="Save and leave">${ic('log-out')}</button>
         <div class="xname"><b>${esc(X.name)}</b><span class="tiny" id="xct"></span></div>
-        <div class="xclock" id="xcl" role="timer" aria-label="Time left"></div><button class="btn" id="xpb" aria-expanded="false" aria-controls="xpal">${ic('layout-grid')}<span>All</span></button><i class="xpace" id="xpace" aria-hidden="true"><i></i><b></b></i></div>
-      <div class="xgrid"><section id="xq" aria-live="polite"></section>
+        <button class="xclock" id="xcl" aria-label="Pause the exam" title="Pause">${ic('pause')}<span id="xtm" role="timer"></span></button><button class="btn" id="xpb" aria-expanded="false" aria-controls="xpal">${ic('layout-grid')}<span>All</span></button><i class="xpace" id="xpace" aria-hidden="true"><i></i><b></b></i></div>
+      <section class="card xpz" id="xpz" aria-live="polite"></section><div class="xgrid"><section id="xq" aria-live="polite"></section>
         <aside class="xpal" id="xpal" aria-label="All questions"><div class="xph"><b>All questions</b>${document.fullscreenEnabled ? `<button class="ib" id="xfs" aria-label="Full screen" title="Full screen">${ic('maximize')}</button>` : ''}<button class="ib" id="xpx" aria-label="Close">${ic('x')}</button></div><div class="xleg" id="xleg"></div>
           <div class="xcells" id="xcells">${X.q.map((_, k) => `<button data-k="${k}"></button>`).join('')}</div><p class="tiny" id="xpt"></p><button class="btn go big" id="xsub">Submit the exam</button></aside></div><div class="xback" id="xback"></div>
       <div class="xact"><button class="btn" id="xpv" aria-label="Previous question">${ic('chevron-left')}<span>Back</span></button><button class="btn" id="xcr">Clear</button><button class="btn" id="xmk">${ic('star')}<span>Mark &amp; next</span></button><button class="btn go" id="xnx">Save &amp; Next</button></div>
       <dialog class="xdlg" id="xdlg"></dialog>`;
     const pal = on => { $('#xpal').classList.toggle('open', on); $('#xback').classList.toggle('open', on); $('#xpb').setAttribute('aria-expanded', on); };
-    $('#xexit').onclick = () => { if (!X.end) { location.hash = '#exam'; return toast('Saved. The clock is stopped. Continue any time.'); } ask('Leave the exam hall?', '<p class="small">The clock keeps running, like the real exam. Saved answers are safe, and you can come back before the time is over.</p>', 'Stay', 'Leave', () => { location.hash = '#exam'; }); };
+    $('#xexit').onclick = () => { if (!X.end) { location.hash = '#exam'; return toast('Saved. The clock is stopped. Continue any time.'); } ask('Leave the exam hall?', '<p class="small">The clock keeps running, like the real exam. Saved answers are safe. To stop the clock, go back and press Pause at the top.</p>', 'Stay', 'Leave', () => { location.hash = '#exam'; }); };
     if ($('#xfs')) $('#xfs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-    awake();
+    $('#xcl').onclick = pause;
     $('#xpb').onclick = () => pal(true); $('#xpx').onclick = $('#xback').onclick = () => pal(false);
     $('#xcells').onclick = e => { const b = e.target.closest('button'); if (b) { pal(false); go(+b.dataset.k); } };
     $('#xpv').onclick = () => go(X.i - 1);
@@ -165,7 +165,24 @@ window.TN_VIEWS = H => {
     $('#xmk').onclick = () => store(1); $('#xnx').onclick = () => store(0); $('#xsub').onclick = () => { pal(false); confirmEnd(); };
     $('#xq').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; const k = +b.dataset.i; sel = sel === k ? -1 : k; if (X.rule === 'tap') { X.a[X.i] = sel; keep(); cell(X.i); } mark(); };
     for (let k = 0; k < X.n; k++) cell(k, 1);
-    show(); last = Date.now(); clearInterval(clock); clock = setInterval(beat, 1000); beat(1);
+    show(); clearInterval(clock); clock = 0; if (X.pz) paused(); else run();
+  }
+  const run = () => { last = Date.now(); clearInterval(clock); clock = setInterval(beat, 1000); beat(1); awake(); };
+  // Pause works in every mode. The real clock keeps its remaining seconds in X.left and gets a new end time on Resume.
+  function pause() {
+    if (!X || X.pz) return;
+    beat(); if (!X) return;
+    clearInterval(clock); clock = 0; asleep(); if (window.speechSynthesis) speechSynthesis.cancel();
+    X.end = 0; X.pz = 1; X.pc = (X.pc || 0) + 1; keep(); paused();
+  }
+  function paused() {
+    const c = tally(); beat(1); main.classList.add('paused');
+    $('#xpz').innerHTML = `<b class="mi">${ic('pause')}</b><h2>Exam paused</h2><p>${X.ck ? `<b>${hms(X.left)}</b> left. ` : ''}${c.an + c.am} of ${X.n} answered.</p><p class="small">The clock is stopped and your saved answers are safe. You can close the app and resume later.</p><button class="btn go big" id="xrs">${ic('play')} Resume</button><button class="btn" id="xlv">${ic('log-out')} Leave for now</button>`;
+    $('#xrs').onclick = resume; $('#xlv').onclick = () => { location.hash = '#exam'; }; scrollTo(0, 0); $('#xrs').focus({ preventScroll: true });
+  }
+  function resume() {
+    if (!X || !X.pz) return;
+    X.pz = 0; if (X.md === 'real') X.end = Date.now() + X.left * 1000; keep(); main.classList.remove('paused'); run();
   }
   function show() {
     if (window.speechSynthesis) speechSynthesis.cancel();   // the voice stops when the next question opens
@@ -182,7 +199,7 @@ window.TN_VIEWS = H => {
   function cell(k, quiet) {
     const b = $(`#xcells [data-k="${k}"]`), s = state(k); b.className = s + (k === X.i ? ' cur' : ''); b.textContent = k + 1; b.setAttribute('aria-label', `Question ${k + 1}, ${SN[s]}`);
     if (quiet && k < X.n - 1) return;
-    const c = tally(); $('#xct').textContent = `${c.an + c.am}/${X.n} answered`; $('#xleg').innerHTML = Object.keys(SN).map(s => `<span><i class="${s}">${c[s]}</i>${SN[s]}</span>`).join('');
+    const c = tally(); $('#xct').textContent = `${c.an + c.am}/${X.n} done`; $('#xleg').innerHTML = Object.keys(SN).map(s => `<span><i class="${s}">${c[s]}</i>${SN[s]}</span>`).join('');
   }
   function go(k) {
     if (k < 0 || k >= X.n) return;
@@ -199,7 +216,7 @@ window.TN_VIEWS = H => {
     const w = X.left; if (!first) { X.used += d; X.pt[X.i] = Math.round((X.pt[X.i] + d) * 10) / 10; } if (X.ck) X.left = X.end ? (X.end - now) / 1000 : first ? w : w - d;
     if (!first) { if (w > 600 && X.left <= 600 && X.lim > 1200) toast('10 minutes left.'); if (Math.floor(X.used) % 10 === 0) keep(); }
     if (X.ck) { const c = tally(), an = c.an + c.am, el = 1 - Math.max(0, X.left) / X.lim, at = Math.min(X.n, Math.floor(el * X.n)); $('#xpace i').style.width = an / X.n * 100 + '%'; $('#xpace b').style.left = el * 100 + '%'; $('#xpt').textContent = `Pace: ${an} answered. At 54 seconds each you would be at ${at} now.`; }
-    const el = $('#xcl'); el.innerHTML = `${ic('timer')}<span>${hms(X.ck ? X.left : X.used)}</span>`; el.classList.toggle('low', X.ck && X.left < 600);
+    const el = $('#xcl'); $('#xtm').textContent = hms(X.ck ? X.left : X.used); el.classList.toggle('low', X.ck && X.left < 600);
     if (X.ck && X.left <= 0) finish(1);
   }
   // keep the phone screen on during an exam
@@ -213,16 +230,16 @@ window.TN_VIEWS = H => {
   function finish(auto) {
     clearInterval(clock); let r = 0, e = 0, s = 0; const t = X.end ? X.lim - Math.max(0, (X.end - Date.now()) / 1000) : X.used;
     X.q.forEach(([u, id], k) => { const a = X.a[k], q = UD[u].Q[id], ok = a >= 0 && a < 4 && right(q, a); if (ok) r++; if (a === 4) e++; if (a < 0) s++; else P.a[id] = [ok ? 1 : 0, a, Date.now()]; });
-    const fixed = X.p && !(X.id in EXTRA), R = { k: X.k, id: X.id, nm: X.name, p: X.p, md: X.md, d: X.end && X.end < Date.now() ? X.end : Date.now(), n: X.n, r, e, s, t: Math.round(t), a: X.a, m: X.m, pt: X.pt.map(Math.round), q: fixed ? 0 : X.q };
+    const fixed = X.p && !(X.id in EXTRA), R = { k: X.k, id: X.id, nm: X.name, p: X.p, md: X.md, d: X.end && X.end < Date.now() ? X.end : Date.now(), n: X.n, r, e, s, t: Math.round(t), pc: X.pc || 0, a: X.a, m: X.m, pt: X.pt.map(Math.round), q: fixed ? 0 : X.q };
     P.mocks.push({ d: R.d, n: R.n, r, u: X.name, k: R.k }); save();
     saveResults([R, ...results()].slice(0, 40));
     X = null; ls.del('tn-exam'); if (auto) toast('Time is over. Your exam is submitted.'); location.hash = '#result-' + R.k;
   }
   // called by the router before every page: stop the clock, keep the exam
-  function leave() { clearInterval(clock); clock = 0; asleep(); if (X && document.body.classList.contains('exam-on')) keep(); document.body.classList.remove('exam-on'); main.classList.remove('wide'); }
+  function leave() { clearInterval(clock); clock = 0; asleep(); if (X && document.body.classList.contains('exam-on')) keep(); document.body.classList.remove('exam-on'); main.classList.remove('wide', 'paused'); }
   document.addEventListener('visibilitychange', () => {
-    if (!X || !document.body.classList.contains('exam-on')) return;
-    if (document.hidden) { clearInterval(clock); clock = 0; keep(); } else if (!clock) { last = Date.now(); clock = setInterval(beat, 1000); beat(1); awake(); }
+    if (!X || X.pz || !document.body.classList.contains('exam-on')) return;
+    if (document.hidden) { clearInterval(clock); clock = 0; keep(); } else if (!clock) run();
   });
 
   /* ---------- result ---------- */
@@ -252,7 +269,7 @@ window.TN_VIEWS = H => {
     if (vResult.k !== k) { vResult.k = k; RF = cnt('w') ? 'w' : 'a'; RP = 0; }
     main.innerHTML = `${crumbs(['#exam', 'Exams'], [0, 'Result'])}
       <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">${esc(R.nm)} · ${new Date(R.d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-        <div class="bigm" id="rs"><b>${mk(r)}</b> of ${R.n * 1.5} marks</div><p>${r} of ${R.n} right (${pc}%) in ${mins(R.t)}. ${pc >= 75 ? 'மிக நன்று! Keep this level.' : pc >= 50 ? 'Good base. Fix the topics below and try again.' : 'A start. Read the topics below, then take it again.'}</p>
+        <div class="bigm" id="rs"><b>${mk(r)}</b> of ${R.n * 1.5} marks</div><p>${r} of ${R.n} right (${pc}%) in ${mins(R.t)}${R.pc ? `, paused ${R.pc === 1 ? 'once' : R.pc + ' times'}` : ''}. ${pc >= 75 ? 'மிக நன்று! Keep this level.' : pc >= 50 ? 'Good base. Fix the topics below and try again.' : 'A start. Read the topics below, then take it again.'}</p>
         <div class="tiles"><div><b>${r}</b>right</div><div><b>${cnt('w')}</b>wrong</div><div><b>${cnt('e')}</b>answer not known</div><div><b>${cnt('s')}</b>no answer</div></div>
         <div class="row" style="margin-top:12px"><button class="btn sm" data-log="${R.k}">${ic(R.lg ? 'circle-check' : 'brain')} ${R.lg ? 'Saved to second brain' : 'Save to second brain'}</button><a class="btn sm" href="#marks">${ic('trophy')} All my marks</a></div></div>
       ${facts ? `<div class="card">${facts}</div>` : ''}
