@@ -681,10 +681,11 @@
   /* ---------- router ---------- */
   // exams.js gets the helpers it needs from here
   const TV = window.TN_VIEWS({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, itemOf, itemOfQ, qCard, qBody, optHtml, reveal, restore, right, scoreBar, setNav, crumbs, P, save });
+  const TB = window.TN_BIG({ $, main, esc, get, toast, ic, sayBtn, units, unit, setNav, crumbs, sub }); window.TN_BIGMAP = TB;
   const TM = window.TN_MENU({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, qCard, setNav, crumbs, P, TV, route, theme });
   const TW = window.TN_WRONG({ $, $$, main, esc, ic, sayBtn, toast, units, unit, UD, itemOfQ, itemOf, qCard, qBody, reveal, right, setNav, crumbs, P, TV });
   async function route() {
-    TV.leave(); TM.close(); main.classList.remove('cnhide'); main.classList.toggle('mid', /^#?(home|units|exam|pyq|marks|tnq|strat|me|facts|const(-\d+)?|wrong(-a)?|drive(-\d+)?|class(-\w+)?)?$/.test(location.hash));
+    TV.leave(); TM.close(); main.classList.remove('cnhide', 'main-wide'); main.classList.toggle('mid', /^#?(home|units|exam|pyq|marks|tnq|strat|me|facts|const(-\d+)?|wrong(-a)?|drive(-\d+)?|class(-\w+)?)?$/.test(location.hash));
     speechSynthesis && speechSynthesis.cancel();
     const h = location.hash.slice(1) || 'home';
     try {
@@ -714,6 +715,8 @@
       if ((m = h.match(/^class(?:-(\w+))?$/))) return await TV.vClass(m[1]);
       if (h === 'plan') return await vPlan();
       if ((m = h.match(/^tricks(?:-(\d+))?$/))) return await vTricks(m[1] && +m[1]);
+      if ((m = h.match(/^big(?:-(\d+))?$/))) return await TB.vBig(m[1] && +m[1]);
+      if ((m = h.match(/^big-(\d+)-([a-z])(?:-([a-z]\d))?$/))) { main.classList.add('main-wide'); return await TB.vMap(+m[1], m[2], m[3]); }
       if ((m = h.match(/^weight(?:-(\d+))?$/))) return await vWeight(m[1] && +m[1]);
       if (h === 'me') return await vMe();
       return await vHome();

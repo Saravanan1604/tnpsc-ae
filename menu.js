@@ -16,7 +16,7 @@ window.TN_MENU = H => {
       ['#mock', 'timer', 'Make my own test'], ['#marks', 'trophy', 'My marks'], ['#facts', 'info', 'Exam pattern and rules']]],
     ['Past questions', [['#ask', 'search', 'Which question asked'], ['#pyq', 'files', 'By paper and year'], ['#tnq', 'circle-help', 'By topic'], ['#wrong', 'circle-x', 'My wrong answers']]],
     ['Study', [['#units', 'book-open', 'Syllabus, all units'], ['#class', 'graduation-cap', 'My class'], ['#strat', 'target', 'Topic strategy'], ['#plan', 'calendar-check', '11-week study plan'],
-      ['#weight', 'chart-column', 'How deep to study'], ['#const', 'calculator', 'Constant numbers'], ['#drive', 'video', 'My Drive videos and cards'], ['#tricks', 'lightbulb', 'Formula mind maps'], ['#notes', 'notebook-pen', 'Key point sheets'], ['#videos', 'video', 'Machine build-story videos']]],
+      ['#weight', 'chart-column', 'How deep to study'], ['#const', 'calculator', 'Constant numbers'], ['#drive', 'video', 'My Drive videos and cards'], ['#big', 'layout-grid', 'Big picture maps'], ['#tricks', 'lightbulb', 'Formula mind maps'], ['#notes', 'notebook-pen', 'Key point sheets'], ['#videos', 'video', 'Machine build-story videos']]],
     ['This app', [['#me', 'trending-up', 'My progress'], ['#set', 'settings', 'Settings'], ['#help', 'circle-help', 'How to use this app']]]
   ];
   const wrap = document.createElement('div');
